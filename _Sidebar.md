@@ -1,3 +1,0 @@
-* QMA
-* PIE
-* ECN
