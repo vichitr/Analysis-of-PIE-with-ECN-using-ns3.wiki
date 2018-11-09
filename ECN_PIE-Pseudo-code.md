@@ -68,3 +68,77 @@ drop_early() {
     }      
 }
 
+//Update periodically, T_UPDATE = 15 milliseconds
+calculate_drop_prob() {
+    if ( (now - PIE->last_timestamp_) >= T_UPDATE && PIE->active_ == ACTIVE) {
+        //Can be implemented using integer multiply
+        //DQ_THRESHOLD is power of 2 value
+        current_qdelay = queue_.byte_length() *
+        PIE->avg_dq_time_/DQ_THRESHOLD;
+
+        p = alpha * (current_qdelay - QDELAY_REF) + beta * (current_qdelay - PIE->qdelay_old_);
+
+        if (PIE->drop_prob_ < 0.000001) {
+            p /= 2048;
+        } else if (PIE->drop_prob_ < 0.00001) {
+            p /= 512;
+        } else if (PIE->drop_prob_ < 0.0001) {
+            p /= 128;
+        } else if (PIE->drop_prob_ < 0.001) {
+            p /= 32;
+        } else if (PIE->drop_prob_ < 0.01) {
+            p /= 8;
+        } else if (PIE->drop_prob_ < 0.1) {
+            p /= 2;
+        } else {
+            p = p;
+        }
+
+        if (PIE->drop_prob_ >= 0.1 && p > 0.02) {
+            p = 0.02;
+        }
+        PIE->drop_prob_ += p;
+
+        //Exponentially decay drop prob when congestion goes away
+        if (current_qdelay < QDELAY_REF/2 && PIE->qdelay_old_ < QDELAY_REF/2) {
+               PIE->drop_prob_ *= 0.98;        //1 - 1/64 is
+                                               //sufficient
+        }
+        //Bound drop probability
+        if (PIE->drop_prob_ < 0)
+            PIE->drop_prob_ = 0
+        if (PIE->drop_prob_ > 1)
+            PIE->drop_prob_ = 1
+
+        PIE->qdelay_old_ = current_qdelay;
+        PIE->last_timestamp_ = now;
+        PIE->burst_allowance_ = max(0,PIE->burst_allowance_ - T_UPDATE);
+    }
+}
+
+//Called on each packet departure
+deque(Packet packet) {
+
+    //Dequeue rate estimation
+    if (PIE->in_measurement_ == TRUE) {
+        PIE->dq_count_ = packet.size() + PIE->dq_count_;
+        //Start a new measurement cycle if we have enough packets
+        if ( PIE->dq_count_ >= DQ_THRESHOLD) {
+            dq_time = now - PIE->measurement_start_;
+            if (PIE->avg_dq_time_ == 0) {
+                PIE->avg_dq_time_ = dq_time;
+            } else {
+                weight = DQ_THRESHOLD/2^16
+                PIE->avg_dq_time_ = dq_time * weight + PIE->avg_dq_time_ * (1 - weight);
+            }
+            PIE->in_measurement_ = FALSE;
+            }
+    }
+
+    //Start a measurement if we have enough data in the queue
+    if (queue_.byte_length() >= DQ_THRESHOLD && PIE->in_measurement_ == FALSE) {
+        PIE->in_measurement_ = TRUE;
+        PIE->measurement_start_ = now;
+        PIE->dq_count_ = 0;
+    }
+}
