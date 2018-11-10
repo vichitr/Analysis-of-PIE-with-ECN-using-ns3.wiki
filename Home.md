@@ -1,6 +1,6 @@
-Welcome to the Analysis-of-PIE-with-ECN-using-ns3 wiki!
+# Welcome to the Analysis-of-PIE-with-ECN-using-ns3 wiki!
 <br>
-# Brief
+## Brief
 PIE algorithm is defined in RFC 8033 where guidelines are provided to use ECN with PIE. This project aims to understand the performance gain obtained by using ECN with PIE.  
   
 ### Required experience
@@ -10,7 +10,7 @@ PIE algorithm is defined in RFC 8033 where guidelines are provided to use ECN wi
 ### Difficulty
 - Low to Moderate    
 
-# Contents
+## Contents
 1. [Home](https://github.com/vichitr/Analysis-of-PIE-with-ECN-using-ns3/wiki)    
    1.1. [Brief](https://github.com/vichitr/Analysis-of-PIE-with-ECN-using-ns3/wiki#brief)    
    1.2. [Contents](https://github.com/vichitr/Analysis-of-PIE-with-ECN-using-ns3/wiki#contents)    
