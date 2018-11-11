@@ -5,7 +5,7 @@
 
 - Affects channel bandwidth.
 
-- Excess buffers in the network cause high latency and latency variation
+- Excess buffers in the network cause high latency and latency variation.
 
 - Solved by various Active Queue Management algorithms.
 
@@ -18,17 +18,19 @@ References:
 </ol>
 
 ## PIE
-- Proportional Integral Controller Enhanced
+- Proportional Integral Controller Enhanced.
 
-- Similar to RED, drops packet randomly during enqueuing 
+- It's an AQM algorithm which provides solution for buffer bloat problem.
 
-- Drops packets based on queuing latency instead of queue length
+- Similar to RED, drops packet randomly during enqueuing.
 
-- Queue latency is calculated using queue length and dequeue rate
+- Drops packets based on queuing latency instead of queue length.
 
-- Drop probability is reduced if queuing latency is below a threshold limit
+- Queue latency is calculated using queue length and dequeue rate.
 
-## The Basic Pie Scheme
+- Drop probability is reduced if queuing latency is below a threshold limit.
+
+### The Basic Pie Scheme
 
 PIE is comprised of three simple basic components:
 
@@ -62,7 +64,7 @@ References:
 </ol>
 
 ## ECN
-- Explicit Congestion Notification
+- Explicit Congestion Notification.
 
 - ECN allows end-to-end notification of network congestion without dropping packets.
 
