@@ -55,7 +55,7 @@ PieQueueDisc::DoEnqueue (Ptr<QueueDiscItem> item)
     }
     else if(dropType==DTYPE_FORCED)
     {
-        NS_LOG_DEBUG("\t Dropping due to Hard Mark ");
+        NS_LOG_DEBUG("\t Dropping due to queue limit ");
         DropBeforeEnqueue(item, FORCED_DROP);
         return false;
     }
