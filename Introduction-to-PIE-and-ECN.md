@@ -92,3 +92,14 @@ References:
 </ol>
 
 ## ECN with PIE
+
+PIE MAY support ECN by marking (rather than dropping) ECN-capable packets. RFC8033 introduces an additional threshold   called ```mark_ecnth```, which acts as a safeguard: if the calculated drop probability exceeds ```mark_ecnth```, PIE reverts to packet-dropping for ECN-capable packets. The variable ```mark_ecnth``` SHOULD be set to 0.1 (10%).
+*  To support ECN, the "random drop with a probability of ```PIE->drop_prob_```" function in the "random dropping" block is changed to the following:
+  * Upon a packet enqueue:
+```
+        if rand() < PIE->drop_prob_:
+            if PIE->drop_prob_ < mark_ecnth && ecn_capable_packet == TRUE:             
+                mark packet;          
+            else             
+                drop packet;
+```
