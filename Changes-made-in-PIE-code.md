@@ -4,7 +4,7 @@ We have modified pie-queue-disc.cc and pie-queue-disc.h files to support ECN.<br
   1. UseEcn - It's a Boolean flag. Default value = false. It's True when ECN is enabled otherwise false.
   
 * Changed DoEnqueue function    
-  In DoEnqueue function, instead of directly dropping first we have declared packet type - ```DTYPE_NONE, DTYPE_FORCED, DTYPE_UNFORCED```. When ```DropType = DTYPE_UNFORCED``` then check whether ECN is enabled, if enabled then mark the packet. If mark is unsuccessful then drop the packet. When ```DropType = DTYPE_FORCED``` then check for UseHardDrop. If it's true then drop otherwise check for ECN and if ECN is enabled then mark the packet. If mark is unsuccessful then drop.
+  In DoEnqueue function, instead of directly dropping first we have declared packet type - ```DTYPE_NONE, DTYPE_FORCED, DTYPE_UNFORCED```. First check if ECN is enabled and drop probability exceeds threshold mark_ecnth then drop the packet. When ```DropType = DTYPE_UNFORCED``` then check whether ECN is enabled, if enabled then mark the packet. If mark is unsuccessful then drop the packet. If ```DropType = DTYPE_FORCED``` then drop the packet.
     
     
 ### Additional Attributes
@@ -36,22 +36,26 @@ PieQueueDisc::DoEnqueue (Ptr<QueueDiscItem> item)
       dropType = DTYPE_UNFORCED;
     }
     
-    // If unforced drop
-    if(dropType==DTYPE_UNFORCED)
+    if(m_useEcn && m_dropProb > m_mark_ecnth)
+    {
+        NS_LOG_DEBUG("\t Dropping packet due to mark_ecnth ");
+        DropBeforeEnqueue(item, UNFORCED_DROP);
+        return false;
+    }
+    
+    else if(dropType==DTYPE_UNFORCED)
     {
         if(!m_useEcn || !Mark(item, UNFORCED_MARK))
         {
-            //NS_LOG_DEBUG("\t Dropping packet due to Prob Mark ");
+            NS_LOG_DEBUG("\t Dropping packet due to Prob Mark ");
             DropBeforeEnqueue(item, UNFORCED_DROP);
             return false;
         }
-        //NS_LOG_DEBUG("\t Marking due to Prob Mark ");
+        NS_LOG_DEBUG("\t Marking due to Prob Mark ");
     }
-
-    // If forced drop
     else if(dropType==DTYPE_FORCED)
     {
-        //NS_LOG_DEBUG("\t Dropping due to Hard Mark ");
+        NS_LOG_DEBUG("\t Dropping due to Hard Mark ");
         DropBeforeEnqueue(item, FORCED_DROP);
         return false;
     }
@@ -73,7 +77,7 @@ PieQueueDisc::DoEnqueue (Ptr<QueueDiscItem> item)
 # Changes made in pie-queue-disc.h
 * Added drop types
 * Declared ```FORCED_MARK``` and ```UNFORCED_MARK```.
-* Added Boolean variables ```m_useEcn```.
+* Added variables ```m_useEcn``` and ```m_mark_ecnth```.
      
 ### Drop Types
 Add the following code after burst types. It declares an enum datatype to specify drop types.
@@ -102,4 +106,5 @@ Add the following code after the declaration of ```FORCED_DROP```.
 Add the following code at the end where all the variables are declared.
 ```
 bool m_useEcn;        // true if ecn is used
+double m_mark_ecnth;  // additional thresold to revert packet-marking to packet-dropping
 ```
