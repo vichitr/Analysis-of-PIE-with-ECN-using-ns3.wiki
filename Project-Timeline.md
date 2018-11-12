@@ -1,6 +1,7 @@
 # Project Timeline
 
-Assignments finalized on 20th September, 2018.
+Assignment finalized on 20th September, 2018.    
+Started working from 1st October 2018.
 
 ### Week 1: 1st October 2018 - 7th October 2018
 
